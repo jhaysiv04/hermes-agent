@@ -1,0 +1,20 @@
+{
+  "name": "boo-ho-ho",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boo Ho Ho! A tiny ghost in a Santa hat saves Christmas inside a snow globe. A three.js game.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev",
+    "serve": "node tools/serve.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/grandstander": "5.3.1",
+    "@fontsource/titan-one": "5.3.1",
+    "esbuild": "0.28.2"
+  }
+}

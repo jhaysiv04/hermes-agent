@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Boo Ho Ho!</title>
+<meta name="claude:search" content="Boo Ho Ho! is a 3D game played in the browser. You steer a little ghost in a Santa hat around a tiny snowy planet inside a snow globe, scoop up falling presents and float them through the walls of the matching houses to switch the Christmas lights back on before sunrise. Shout BOO to scare off the grumpy Humbugs that pull the plugs. A bright, cosy cartoon arcade game for keyboard, touch or gamepad.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1030">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app" data-mode="boot">
+  <canvas id="game" aria-label="Boo Ho Ho! A ghost in a Santa hat on a snowy little planet."></canvas>
+  <div id="tint" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="touch" aria-hidden="true"></div>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+
+  <!-- ===== in-game display ===== -->
+  <div id="hud" hidden>
+    <div class="hud-top">
+      <div class="tag tag-time" id="timer">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 20.9 16a.6.6 0 0 0-.7-.7z"/></svg>
+        <b id="time">0:00</b>
+        <span class="track"><i id="time-fill"></i><em id="sun"></em></span>
+      </div>
+      <div class="garland" id="garland" role="img" aria-label="House lights"></div>
+      <div class="tag tag-score"><small>Score</small><b id="score">0</b></div>
+      <button id="btn-pause" class="round" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+      </button>
+    </div>
+    <div id="combo" class="combo"><b id="combo-text">HO!</b><span id="combo-mult">x2</span><i><u id="combo-bar"></u></i></div>
+    <div id="toast" class="toast"></div>
+    <div id="hint" class="tag hint"><span id="hint-text"></span></div>
+    <div class="hud-bottom">
+      <div id="carry" class="carry" role="img" aria-label="Presents you are carrying"></div>
+      <div class="pads">
+        <button id="btn-shake" class="pad pad-shake" aria-label="Shake the snow globe">
+          <span class="globe"><i></i></span>
+          <b>SHAKE</b>
+          <kbd>Shift</kbd>
+        </button>
+        <button id="btn-boo" class="pad pad-boo" aria-label="Boo">
+          <b>BOO!</b>
+          <kbd>Space</kbd>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== title ===== -->
+  <section id="title" class="screen" hidden>
+    <div class="t-top">
+      <h1 class="logo" aria-label="Boo Ho Ho!">
+        <span class="row r1" aria-hidden="true">
+          <svg class="hat" viewBox="0 0 124 100"><path d="M16 76C20 40 46 8 82 10c22 2 30 24 22 42-4-12-12-20-24-18-16 6-18 26-14 44z" fill="#e8324a" stroke="#2b1a3a" stroke-width="7" stroke-linejoin="round"/><rect x="5" y="68" width="76" height="26" rx="13" fill="#fff" stroke="#2b1a3a" stroke-width="7"/><circle cx="105" cy="58" r="13" fill="#fff" stroke="#2b1a3a" stroke-width="7"/></svg>
+          <i class="b">B</i><i class="eye"></i><i class="eye"></i>
+        </span>
+        <span class="row r2" aria-hidden="true"><i class="h1">H</i><i class="h1">O</i><i class="gap"></i><i class="h2">H</i><i class="h2">O</i><i class="bang">!</i></span>
+      </h1>
+      <p class="tagline">The Ghost of Christmas Presents</p>
+    </div>
+    <div class="t-bottom">
+      <button id="btn-play" class="btn btn-play"><span>PLAY</span></button>
+      <p id="best" class="best"></p>
+      <ol class="howto">
+        <li><i class="n">1</i><span><b>Scoop up</b> the falling presents</span></li>
+        <li><i class="n">2</i><span><b>Float through</b> the matching house</span></li>
+        <li><i class="n">3</i><span>Shout <b>BOO!</b> at the Humbugs</span></li>
+      </ol>
+    </div>
+    <div class="corner">
+      <button id="btn-sound" class="round" aria-label="Sound on or off" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="waves" d="M15 8.5a5 5 0 0 1 0 7M17.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== night card ===== -->
+  <section id="card" class="screen scrim" hidden>
+    <div class="paper door">
+      <span class="ribbon" id="card-night">Night 1</span>
+      <h2 id="card-date">December 22</h2>
+      <p id="card-blurb"></p>
+      <ul class="goals">
+        <li><b id="card-houses">8</b><span>houses to light</span></li>
+        <li><b id="card-need">2</b><span>presents each</span></li>
+        <li><b id="card-time">2:45</b><span>until sunrise</span></li>
+      </ul>
+      <button id="btn-go" class="btn">LET&rsquo;S GO!</button>
+    </div>
+  </section>
+
+  <!-- ===== results ===== -->
+  <section id="results" class="screen scrim" hidden>
+    <div class="paper list">
+      <span class="ribbon" id="res-ribbon">Night 1</span>
+      <h2 id="res-title">Santa&rsquo;s Nice List</h2>
+      <div class="stars" id="res-stars"><i></i><i></i><i></i></div>
+      <dl id="res-rows"></dl>
+      <div class="total"><span>Total</span><b id="res-total">0</b></div>
+      <p class="note" id="res-note"></p>
+      <div class="row-btns">
+        <button id="btn-next" class="btn">UNWRAP A GIFT</button>
+        <button id="btn-retry" class="btn alt" hidden>TRY AGAIN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== gift picker ===== -->
+  <section id="perks" class="screen scrim" hidden>
+    <div class="perk-wrap">
+      <h2 class="banner">Pick a gift to keep!</h2>
+      <div class="gifts" id="gifts"></div>
+    </div>
+  </section>
+
+  <!-- ===== pause ===== -->
+  <section id="pause" class="screen scrim" hidden>
+    <div class="paper small">
+      <h2>Paused</h2>
+      <button id="btn-resume" class="btn">KEEP PLAYING</button>
+      <button id="btn-restart" class="btn alt">RESTART NIGHT</button>
+      <div class="toggles">
+        <button id="tog-music" class="chip" aria-pressed="true">Music</button>
+        <button id="tog-sfx" class="chip" aria-pressed="true">Sounds</button>
+        <button id="tog-quality" class="chip">Graphics: Auto</button>
+      </div>
+      <button id="btn-quit" class="link">Back to the snow globe</button>
+      <p class="keys">Move: WASD or arrows &middot; BOO: Space &middot; SHAKE: Shift</p>
+    </div>
+  </section>
+
+  <div id="loading"><div class="boo"><i></i><i></i></div><p>Shaking the snow globe&hellip;</p></div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
